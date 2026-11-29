@@ -31,6 +31,9 @@ spec:
             # Empty disables registration; recorded registrations are cleaned up.
             - name: ARGOCD_NAMESPACE
               value: ""
+            # Disable automatic lifetime expiry when using an idle-reclamation policy.
+            - name: LWE_EXPIRATION_ENABLED
+              value: "true"
             # Environment durations are Go time.Duration strings.
             - name: LWE_MIN_DURATION
               value: 15m

@@ -150,11 +150,13 @@ func main() {
 	manager.GetWebhookServer().Register("/mutate--v1-pod", &webhook.Admission{
 		Handler: &environmentwebhook.PodTopology{},
 	})
-	if err := manager.Add(&environmentcontroller.ExpirationMonitor{
-		Client: manager.GetClient(), APIReader: manager.GetAPIReader(),
-	}); err != nil {
-		ctrl.Log.Error(err, "unable to configure LWE expiration monitor")
-		os.Exit(1)
+	if expiration.Enabled {
+		if err := manager.Add(&environmentcontroller.ExpirationMonitor{
+			Client: manager.GetClient(), APIReader: manager.GetAPIReader(),
+		}); err != nil {
+			ctrl.Log.Error(err, "unable to configure LWE expiration monitor")
+			os.Exit(1)
+		}
 	}
 	if err := manager.AddHealthzCheck("healthz", healthz.Ping); err != nil {
 		ctrl.Log.Error(err, "unable to configure health check")

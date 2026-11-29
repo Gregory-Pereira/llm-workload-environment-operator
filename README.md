@@ -24,6 +24,11 @@ kubectl annotate namespace alice-dev \
 See the [implementation plan](docs/implementation-plan.md) for the API and
 ownership decisions.
 
+Environments expire automatically. Read [expiration semantics and enforcement
+requirements](docs/expiration.md) before granting self-service access; the
+requester role alone does not reserve lifetime extensions or exemptions for
+administrators.
+
 ## Environment request
 
 ```yaml
