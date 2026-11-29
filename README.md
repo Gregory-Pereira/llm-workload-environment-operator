@@ -111,6 +111,24 @@ the host's Kueue webhook or its own policies. See
 [Kueue configuration](docs/kueue-admission.md) for configuration and migration
 from the old validation-only meaning of `KUEUE_ADMISSION_ENABLED`.
 
+## Pod topology webhook
+
+The manager serves a mutating admission endpoint at `/mutate--v1-pod`, scoped
+by the deployed MutatingWebhookConfiguration to LWE environment namespaces
+(`llm.redhat.com/environment` label). Pods created inside an environment that
+request the `rdma/ib` resource and do not already set
+`kueue.x-k8s.io/podset-required-topology` get
+`kubernetes.io/hostname` injected.
+
+This keeps InfiniBand workloads schedulable when the host's ClusterQueue
+restricts `rdma/ib` to a TopologyAwareScheduling flavor: without a topology
+request, Kueue skips TAS flavors (`"Flavor %q supports only
+TopologyAwareScheduling"`) and such pods can never be admitted. An explicit
+annotation is never overridden, so a pod can still request leafgroup- or
+superpod-level topology. The webhook never denies, and
+`failurePolicy: Ignore` keeps it from blocking environment workloads when
+it is unavailable.
+
 ## Kueue API compatibility
 
 When integration is enabled, the operator discovers the Kueue APIs served by the cluster and prefers

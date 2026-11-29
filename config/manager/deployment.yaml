@@ -58,6 +58,8 @@ spec:
               name: health
             - containerPort: 8443
               name: metrics
+            - containerPort: 9443
+              name: webhook
           livenessProbe:
             httpGet:
               path: /healthz
@@ -83,9 +85,17 @@ spec:
           volumeMounts:
             - mountPath: /tmp
               name: tmp
+            # Serving cert for the pod-topology admission endpoint; mounted
+            # under /tmp so the read-only root filesystem is preserved.
+            - mountPath: /tmp/k8s-webhook-server/serving-certs
+              name: webhook-cert
+              readOnly: true
       securityContext:
         runAsNonRoot: true
       terminationGracePeriodSeconds: 10
       volumes:
         - emptyDir: {}
           name: tmp
+        - name: webhook-cert
+          secret:
+            secretName: lwe-webhook-tls
